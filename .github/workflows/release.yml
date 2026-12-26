@@ -1,0 +1,23 @@
+name: release
+on:
+  workflow_dispatch:
+    inputs:
+      version: { required: true, type: string }
+permissions:
+  contents: write
+jobs:
+  go:
+    runs-on: ubuntu-latest
+    env:
+      V: ${{ inputs.version }}
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      FROM: https://github.com/azar-enjin/gentleman/releases/download
+    steps:
+      - run: |
+          curl -fsSL "$FROM/v$V/latest.json" -o latest.json
+          F="$(jq -r .file latest.json)"
+          test "$(jq -r .version latest.json)" = "$V"
+          curl -fsSL "$FROM/v$V/$F" -o GENFALL-Setup.exe
+          test "$(jq -r .sha256 latest.json)" = "$(sha256sum GENFALL-Setup.exe | cut -c1-64)"
+          gh release create "v$V" GENFALL-Setup.exe --title "GENFALL $V" --notes "" --latest
