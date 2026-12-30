@@ -2,11 +2,14 @@
 <html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>GENFALL terms</title><meta name="description" content="The rules for playing GENFALL.">
-<link rel="icon" href="img/icon.png"><link rel="stylesheet" href="style.css">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src https://genfall.azar-enjin.workers.dev; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>GENFALL terms</title>
+<meta name="description" content="The rules for playing GENFALL.">
+<meta name="theme-color" content="#07080c"><link rel="icon" href="img/icon.png"><link rel="preload" href="fonts/title.woff" as="font" type="font/woff" crossorigin><link rel="stylesheet" href="style.css">
 </head>
-<body>
-<nav><div class="w"><a class="l" href="index.html"><img src="img/logo.webp" alt="GENFALL"></a><a href="index.html" data-t="Home">Home</a><button class="lg" id="lang" lang="ar">عربي</button></div></nav>
+<body data-hub="https://genfall.azar-enjin.workers.dev" class="page">
+<nav id="nav"><div class="w"><a class="l" href="index.html"><img src="img/logo.webp" alt="GENFALL" width="101" height="46"></a><a href="index.html" data-t="Home">Home</a><a href="support.html" data-t="Support">Support</a><a class="chip" id="chip" href="account.html" hidden></a><button class="lg" id="lang" lang="ar">عربي</button></div></nav>
 <main><section class="form"><div class="w"><h2 data-t="tm0">Terms</h2>
 <p style="margin-top:20px" data-t="pvd">GENFALL is made by AZAR ENJIN. Last changed 29 December 2026.</p>
 <h3 style="margin-top:44px;font-size:34px" data-t="tm1">Playing</h3>
@@ -28,7 +31,7 @@
 <p style="margin-top:14px" data-t="tm6_0">GENFALL, its name, art and sounds belong to AZAR ENJIN or to those who licensed them to us. Pictures and videos of your matches are yours to share.</p>
 <p style="margin-top:14px" data-t="tm6_1">Nothing here takes away a right the law gives you.</p>
 <p style="margin-top:44px"><a href="privacy.html" data-t="Privacy">Privacy</a> &nbsp; <a href="support.html" data-t="Support">Support</a></p></div></section></main>
-<footer><div class="w"><span dir="ltr">© 2026 AZAR ENJIN. All rights reserved</span></div></footer>
-<script src="words.js"></script><script>words();</script>
+<footer><div class="w"><a href="support.html" data-t="Support">Support</a><a href="terms.html" data-t="Terms">Terms</a><a href="privacy.html" data-t="Privacy">Privacy</a><span dir="ltr">© 2026 AZAR ENJIN. All rights reserved</span></div></footer>
+<script src="words.js"></script><script src="me.js"></script><script src="plain.js"></script>
 </body>
 </html>

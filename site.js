@@ -1,11 +1,29 @@
 const F = [['surge', 'Surge', '#19a8ff', 'Fast hands, cold head.', 'إيد سريعة ودماغ باردة.', 'Skybreaker', 'Cold Circuit'], ['encore', 'Encore', '#ff4f9a', 'Saves the best for last.', 'بيسيب الأحلى للآخر.', 'Swarm', 'Full Bloom'], ['incognito', 'Incognito', '#7d8cff', 'You saw nothing.', 'انت ماشفتش حاجة.', 'Ghost Signal', 'Signal Lost'], ['noir', 'Noir', '#ffd24a', 'Turns the lights out first.', 'بيطفي النور الأول.', 'Blackout', 'Lights Out'], ['highroller', 'High Roller', '#ffb91f', 'Always all in.', 'دايماً داخل بكله.', 'Golden Ray', 'Paid in Gold'], ['crossfire', 'Crossfire', '#ff5a2a', 'Brings a bigger friend.', 'بيجيب معاه حد أكبر.', 'Colossus', 'Walk Away'], ['wildcard', 'Wildcard', '#ff8a2e', 'No plan. It works.', 'من غير خطة، وبتنفع.', 'Stampede', 'Crown Slam'], ['lastrain', 'Last Rain', '#ff3b3b', 'One cut, then quiet.', 'ضربة واحدة وبعدها سكوت.', 'Downpour', 'One Petal'], ['terminal', 'Terminal', '#ff7a2e', 'The last one of the season.', 'آخر واحد في الموسم.', 'Meltdown', 'Zero Point']];
-const hs = document.getElementById('hs'), who = document.getElementById('who'); let on = 0;
+const $ = i => document.getElementById(i), calm = matchMedia('(prefers-reduced-motion: reduce)').matches, hs = $('hs'), who = $('who'), one = $('one'), wipe = $('wipe'), stage = $('fighters'); let on = 0;
+// ---- fighters: the colour sweeps across, the next one steps in
 hs.innerHTML = F.map((f, i) => `<button data-h="${i}" aria-label="${f[1]}" style="--c:${f[2]}"><img src="img/man-${f[0]}.webp" alt="" loading="lazy"></button>`).join('');
-function pick(i) { on = i; const f = F[i]; [...hs.children].forEach((b, k) => b.setAttribute('aria-pressed', k === i)); who.style.setProperty('--c', f[2]); who.innerHTML = `<div><h3 lang="en" dir="ltr">${f[1]}</h3><p>${W(f[3], f[4])}</p></div><dl><div><dt>${W('Ultimate', 'الألتميت')}</dt><dd>${f[5]}</dd></div><div><dt>${W('Finisher', 'الفينيشر')}</dt><dd>${f[6]}</dd></div></dl>`; }
-hs.onclick = e => { const b = e.target.closest('[data-h]'); if (b) pick(+b.dataset.h); }; turned.push(() => pick(on));
-const big = document.getElementById('big'), pics = [...document.querySelectorAll('[data-p]')]; let at = 0;
-const show = i => { at = (i + pics.length) % pics.length; big.querySelector('img').src = pics[at].querySelector('img').src; big.querySelector('b').textContent = pics[at].textContent; if (!big.open) big.showModal(); };
-pics.forEach((p, i) => p.onclick = () => show(i)); big.onclick = e => { const g = e.target.dataset.g; if (g === '0' || e.target === big) big.close(); else if (g) show(at + +g); };
+function pick(i, first) {
+  const back = i < on; on = i; const f = F[i]; [...hs.children].forEach((b, k) => b.setAttribute('aria-pressed', k === i)); stage.style.setProperty('--n', f[2]); stage.classList.toggle('back', back); $('gh').textContent = f[1];
+  one.innerHTML = `<img src="img/man-${f[0]}.webp" alt="${f[1]}">`; who.innerHTML = `<h2 lang="en" dir="ltr">${f[1]}</h2><p>${W(f[3], f[4])}</p><dl><div><dt>${W('Ultimate', 'الألتميت')}</dt><dd lang="en" dir="ltr">${f[5]}</dd></div><div><dt>${W('Finisher', 'الفينيشر')}</dt><dd lang="en" dir="ltr">${f[6]}</dd></div></dl>`;
+  if (first || calm) { stage.style.setProperty('--c', f[2]); return; } for (const e of [wipe, one, who, $('gh')]) { e.classList.remove('run'); void e.offsetWidth; e.classList.add('run'); }
+}
+wipe.addEventListener('animationend', () => { stage.style.setProperty('--c', F[on][2]); wipe.classList.remove('run'); });
+hs.onclick = e => { const b = e.target.closest('[data-h]'); if (b && +b.dataset.h !== on) pick(+b.dataset.h); }; turned.push(() => pick(on, true));
+hs.onkeydown = e => { const d = { ArrowRight: ar ? -1 : 1, ArrowLeft: ar ? 1 : -1 }[e.key]; if (!d) return; e.preventDefault(); pick((on + d + F.length) % F.length); hs.children[on].focus(); };
+// ---- maps: one full screen at a time
+const view = $('view'), cards = [...document.querySelectorAll('[data-p]')]; let at = 0;
+function show(i, quiet) { at = (i + cards.length) % cards.length; cards.forEach((c, k) => c.setAttribute('aria-pressed', k === at)); const c = cards[at], n = $('mn'); n.textContent = ar ? AR[c.dataset.n] : c.dataset.n; if (quiet) return; const m = el('img', { src: `img/map-${c.dataset.p}.webp`, alt: '' }); m.onload = () => { view.append(m); while (view.children.length > 2) view.firstChild.remove(); n.classList.remove('run'); void n.offsetWidth; n.classList.add('run'); }; const s = $('strip'); s.scrollTo({ left: c.offsetLeft - s.clientWidth / 2 + c.clientWidth / 2, behavior: calm ? 'auto' : 'smooth' }); }
+cards.forEach((c, i) => c.onclick = () => show(i)); $('mb').onclick = () => show(at - 1); $('mf').onclick = () => show(at + 1); turned.push(() => show(at, true));
+// ---- the drop: scrolling is falling
+const drop = $('top'), rack = document.querySelector('.rack'), nav = $('nav'); let due = 0;
+const part = (e, h) => Math.max(0, Math.min(1, h)), step = () => { due = 0; const H = innerHeight, y = scrollY; nav.classList.toggle('on', y > H * .55); if (calm) return; const p = part(drop, y / Math.max(1, drop.offsetHeight - H)); if (p < 1 || drop.dataset.p !== '1') { drop.style.setProperty('--p', p.toFixed(4)); drop.dataset.p = p; for (const s of drop.querySelectorAll('.say')) { const a = +s.style.getPropertyValue('--a'), b = +s.style.getPropertyValue('--b'); s.classList.toggle('in', p >= a && p < b); s.classList.toggle('past', p >= b); } } const r = rack.getBoundingClientRect(); if (r.top < H && r.bottom > 0) rack.style.setProperty('--g', ((H - r.top) / (H + r.height)).toFixed(4)); };
+addEventListener('scroll', () => { due ||= requestAnimationFrame(step); }, { passive: true }); addEventListener('resize', step); step();
+// ---- things come in once, when they are seen
+if (!calm && 'IntersectionObserver' in window) { document.documentElement.classList.add('mo'); const io = new IntersectionObserver(l => { for (const e of l) if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }, { rootMargin: '0px 0px -12% 0px' }); for (const e of document.querySelectorAll('[data-r]')) io.observe(e); }
+new IntersectionObserver((l, o) => { if (l.some(e => e.isIntersecting)) { show(0); o.disconnect(); } }, { rootMargin: '600px' }).observe($('maps'));
+// ---- the account
+const join = $('join'), seat = $('door'); function ways() { const me = BOX.get('gf.web'); join.hidden = !is && !me; if (me) seat.replaceChildren(el('p', { className: 'hey' }, W('Signed in as ', 'داخل بـ '), el('b', { textContent: me.user, lang: 'en', dir: 'ltr' })), el('a', { className: 'go', href: 'account.html' }, el('span', { textContent: W('My account', 'حسابي') }))); else door(seat, 'account', ways); }
+turned.push(ways); void opened.then(ways);
 // The game is for Windows: on a phone the button sends the page to a computer instead of downloading a file that cannot open
 if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) {
   turned.push(() => { for (const s of document.querySelectorAll('.dl span')) s.textContent = W('Send to my PC', 'ابعتها لجهازي'); for (const n of document.querySelectorAll('.note')) n.textContent = W('Plays on a Windows 10 or 11 PC', 'بتشتغل على كمبيوتر ويندوز 10 أو 11'); });
